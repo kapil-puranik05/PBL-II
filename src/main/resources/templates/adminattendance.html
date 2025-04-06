@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Attendance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            margin-left: 260px;
+            padding: 20px;
+        }
+        h2 {
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #3498db;
+            color: white;
+        }
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            color: white;
+        }
+        .edit-btn {
+            background: #f1c40f;
+        }
+        .save-btn {
+            background: #2ecc71;
+        }
+        .back-btn {
+            padding: 10px;
+            background: #34495e;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        .back-btn:hover {
+            background: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <button class="back-btn" onclick="goBack()">⬅ Back to Dashboard</button>
+    <h2>Manage Attendance</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>Roll No</th>
+            <th>Name</th>
+            <th>Subject 1</th>
+            <th>Subject 2</th>
+            <th>Subject 3</th>
+            <th>Total Attendance (%)</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody id="attendanceTable"></tbody>
+    </table>
+</div>
+
+<script>
+    // Load students and attendance data from backend
+    document.addEventListener("DOMContentLoaded", loadAttendance);
+
+    function loadAttendance() {
+        fetch("/api/students")
+            .then(response => response.json())
+            .then(students => {
+                let table = document.getElementById("attendanceTable");
+                table.innerHTML = "";
+                students.forEach(student => {
+                    let row = table.insertRow();
+                    row.setAttribute("data-rollNo", student.rollNo);
+                    row.innerHTML = `
+                        <td>${student.rollNo}</td>
+                        <td>${student.name}</td>
+                        <td contenteditable="true">${student.subjectAttendance1 || 0}</td>
+                        <td contenteditable="true">${student.subjectAttendance2 || 0}</td>
+                        <td contenteditable="true">${student.subjectAttendance3 || 0}</td>
+                        <td>${student.attendance}</td>
+                        <td>
+                            <button class="btn save-btn" onclick="saveAttendance(this)">Save</button>
+                        </td>
+                    `;
+                });
+            })
+            .catch(error => {
+                console.error("Error loading attendance:", error);
+                alert("Error loading data!");
+            });
+    }
+
+    // Save student attendance
+    function saveAttendance(btn) {
+    let row = btn.closest("tr");
+    let cells = row.getElementsByTagName("td");
+    let rollNo = cells[0].innerText.trim();
+    let subjectAttendance1 = parseFloat(cells[2].innerText.trim()) || 0;
+    let subjectAttendance2 = parseFloat(cells[3].innerText.trim()) || 0;
+    let subjectAttendance3 = parseFloat(cells[4].innerText.trim()) || 0;
+    let total = parseFloat(cells[5].innerText.trim()) || 0;
+
+    let attendanceData = {
+        sub1: subjectAttendance1,
+        sub2: subjectAttendance2,
+        sub3: subjectAttendance3,
+        total: total
+    };
+
+    fetch(`/api/students/${rollNo}/attendance`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(attendanceData)
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Failed to update attendance');
+        }
+        return response.text();
+    })
+    .then(message => {
+        alert(message);
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error updating attendance!');
+    });
+}
+function goBack() {
+    window.location.href = "/admindashboard"; // Change this to your actual dashboard file
+}
+</script>
+
+</body>
+</html>

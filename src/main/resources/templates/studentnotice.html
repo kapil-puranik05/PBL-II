@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Notices</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+body {
+    background: #f5f3ff;
+    text-align: center;
+    padding: 20px;
+}
+.container {
+    max-width: 600px;
+    background: white;
+    padding: 20px;
+    margin: auto;
+    border-radius: 15px;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+}
+h2 {
+    margin-bottom: 15px;
+    color: #804dee;
+}
+.notice-card {
+    background: #f5f3ff;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    text-align: left;
+}
+.notice-title {
+    font-weight: bold;
+    color: #6c3bcc;
+}
+.notice-date {
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 5px;
+}
+.back-btn {
+    background: #804dee;
+    color: white;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    display: block;
+    margin: 15px auto 0;
+    width: 100%;
+}
+.back-btn:hover {
+    background: #6c3bcc;
+}
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>📜 College Notices</h2>
+
+  <h3>🔔 Personal Notices</h3>
+  <div id="personal-notices">
+    <!-- Personal Notices will be loaded here -->
+  </div>
+
+  <h3>📢 General Notices</h3>
+  <div id="general-notices">
+    <!-- General Notices will be loaded here -->
+  </div>
+
+  <button class="back-btn" onclick="goBack()">⬅ Back to Dashboard</button>
+</div>
+
+<script>
+  function loadNotices() {
+      // Simulated logged-in student ID (In real app, fetch dynamically)
+      const studentId = "2024CSE123";
+
+      // Simulated Personal Notices (Only for specific students)
+      const personalNotices = [
+          { id: "2024CSE123", title: "Fee Due Reminder", date: "Feb 5, 2025", content: "Your remaining dues: ₹5,000. Please pay before Feb 10." }
+      ];
+
+      // Simulated General Notices (For all students)
+      const generalNotices = [
+          { title: "Exam Schedule", date: "Feb 3, 2025", content: "Mid-sem exams will start from Feb 15. Check your timetable." },
+          { title: "Holiday Notice", date: "Feb 1, 2025", content: "College will remain closed on Feb 10 due to maintenance work." }
+      ];
+
+      // Display personal notices if they match the logged-in student
+      document.getElementById("personal-notices").innerHTML = personalNotices
+          .filter(notice => notice.id === studentId)
+          .map(notice => `
+              <div class="notice-card">
+                  <p class="notice-title">${notice.title}</p>
+                  <p class="notice-date">${notice.date}</p>
+                  <p>${notice.content}</p>
+              </div>
+          `).join("") || "<p>No personal notices</p>";
+
+      // Display general notices
+      document.getElementById("general-notices").innerHTML = generalNotices
+          .map(notice => `
+              <div class="notice-card">
+                  <p class="notice-title">${notice.title}</p>
+                  <p class="notice-date">${notice.date}</p>
+                  <p>${notice.content}</p>
+              </div>
+          `).join("");
+  }
+
+  function goBack() {
+      window.location.href = "/studentdashboard"; // Change this to your actual dashboard file
+  }
+
+  loadNotices();
+</script>
+
+</body>
+</html>

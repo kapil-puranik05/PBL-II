@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Attendance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    body {
+      background: #f5f3ff;
+      text-align: center;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      background: white;
+      padding: 20px;
+      margin: auto;
+      border-radius: 15px;
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+    }
+    h2 {
+      margin-bottom: 15px;
+      color: #804dee;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+    th {
+      background: #804dee;
+      color: white;
+    }
+    .back-btn {
+      background: #804dee;
+      color: white;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      display: block;
+      margin: 15px auto 0;
+      width: 100%;
+    }
+    .back-btn:hover {
+      background: #6c3bcc;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>📋 Attendance Report</h2>
+  <p><strong>Month: February 2025</strong></p>
+
+  <table>
+    <thead>
+    <tr>
+      <th>Subject</th>
+      <th>Percentage</th>
+    </tr>
+    </thead>
+    <tbody id="attendance-data">
+    <!-- Fetched attendance data goes here -->
+    </tbody>
+  </table>
+
+  <button class="back-btn" onclick="goBack()">⬅ Back to Dashboard</button>
+</div>
+
+<script>
+  function goBack() {
+    window.location.href = "/studentdashboard";
+  }
+
+  function loadAttendance() {
+    fetch("/api/students/me")
+      .then(response => {
+        if (!response.ok) {
+          throw new Error("Failed to fetch student data.");
+        }
+        return response.json();
+      })
+      .then(student => {
+        const attendanceBody = document.getElementById("attendance-data");
+
+        const rows = [
+          `<tr><td>Mathematics</td><td>${student.subjectAttendance1}%</td></tr>`,
+          `<tr><td>Data Structures</td><td>${student.subjectAttendance2}%</td></tr>`,
+          `<tr><td>Database Systems</td><td>${student.subjectAttendance3}%</td></tr>`,
+          `<tr><td><strong>Total Attendance</strong></td><td><strong>${student.attendance}%</strong></td></tr>`
+        ];
+
+        attendanceBody.innerHTML = rows.join("");
+      })
+      .catch(error => {
+        console.error("Error loading attendance:", error);
+        document.getElementById("attendance-data").innerHTML =
+          `<tr><td colspan="2">⚠ Unable to load attendance data.</td></tr>`;
+      });
+  }
+
+  loadAttendance();
+</script>
+</body>
+</html>
